@@ -1,0 +1,22 @@
+{
+  "input": "data\\input\\Pedestrians-Crossing-the-Road Stock-Video.mp4",
+  "model": "yolov8n.pt",
+  "tracker": "ByteTrack",
+  "device": "cpu",
+  "confidence_threshold": 0.35,
+  "output_video": "outputs\\tracked_output.mp4",
+  "processed_frames": 448,
+  "source_fps": 23.976023976023978,
+  "resolution": {
+    "width": 1280,
+    "height": 720
+  },
+  "total_processing_seconds": 36.835,
+  "average_fps": 12.1623,
+  "total_inference_seconds": 28.7455,
+  "average_inference_ms_per_frame": 64.164,
+  "average_detections_per_frame": 10.5558,
+  "max_detections_in_frame": 18,
+  "unique_track_ids": 99,
+  "screenshots_dir": "outputs\\screenshots"
+}

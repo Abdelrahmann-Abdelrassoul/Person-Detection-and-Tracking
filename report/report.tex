@@ -1,0 +1,118 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{float}
+
+\title{Person Detection and Tracking Across Video Frames}
+\author{Computer Vision Assignment 4}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Method Used}
+
+This project uses transfer learning with pretrained YOLO object detection models. The detector is trained on the COCO dataset, and the implementation filters the output to the \texttt{person} class only. Tracking IDs are assigned using ByteTrack, which associates detections across consecutive frames based on bounding box confidence and motion consistency.
+
+\section{Input Video}
+
+The sample video used for the experiment is \textit{Pedestrians-Crossing-the-Road Stock-Video.mp4}. The clip shows pedestrians crossing a road and is used as the test video for both the detection and tracking output.
+
+\section{Detection and Tracking Pipeline}
+
+The video is read frame by frame using OpenCV. Each frame is passed to a pretrained YOLO model, and detections are filtered so that only people are kept. ByteTrack then receives the filtered detections and assigns a tracking ID to each detected person. Finally, the frame is annotated with bounding boxes, confidence scores, and tracking IDs, then written to an output video.
+
+\begin{enumerate}
+    \item Load input video and collect frame size/FPS metadata.
+    \item Run YOLO inference for person detection.
+    \item Track detected people using ByteTrack.
+    \item Draw bounding boxes, confidence values, and track IDs.
+    \item Save the processed video, screenshots, and runtime metrics.
+\end{enumerate}
+
+\section{Performance Comparison}
+
+Two YOLO model sizes are compared: YOLO nano and YOLO small. The nano model is expected to run faster on CPU, while the small model may provide stronger detections in crowded or partially occluded frames.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Model & Avg. FPS & Avg. Inference (ms/frame) & Avg. Detections/Frame & Unique Track IDs \\
+\midrule
+YOLOv8n & 12.16 & 64.16 & 10.56 & 99 \\
+YOLOv8s & 6.43 & 133.58 & 11.29 & 78 \\
+\bottomrule
+\end{tabular}
+\caption{Speed and detection comparison on CPU for 448 processed frames at 1280$\times$720 resolution.}
+\end{table}
+
+YOLOv8n was faster, processing the video at about 12 FPS on CPU. YOLOv8s was slower, but it detected slightly more pedestrians per frame on average.
+
+\section{Qualitative Accuracy}
+
+For a lightweight assignment-level accuracy check, representative frames were inspected manually. The visible number of people in each sampled frame was compared with the number of detected people. This gives an approximate detection quality estimate without requiring a fully labeled benchmark dataset.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+Frame & Manual People Count & Detected People Count & Notes \\
+\midrule
+0 & 7--8 & 7 & Start of the crossing scene. \\
+112 & 10--11 & 10 & Some overlap near the tram. \\
+224 & 12--13 & 12 & Several pedestrians are close together. \\
+337 & 14--15 & 14 & Crowded crossing frame. \\
+447 & 16+ & 16 & Final readable frame, with edge occlusions. \\
+\bottomrule
+\end{tabular}
+\caption{Manual frame-level quality check.}
+\end{table}
+
+\section{Screenshots of Results}
+
+Representative annotated frames are saved in \texttt{outputs/screenshots}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{../outputs/screenshots/frame_00000.jpg}
+\caption{Example result frame with person detection and tracking ID.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{../outputs/screenshots/frame_00224.jpg}
+\caption{Intermediate result frame showing multiple tracked people.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{../outputs/screenshots_yolov8s/frame_00337.jpg}
+\caption{YOLOv8s result on a later crossing frame.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{../outputs/screenshots/frame_00447.jpg}
+\caption{Final readable frame with many tracked pedestrians.}
+\end{figure}
+
+\section{Discussion}
+
+The pretrained YOLO detector provides a practical solution for person detection without training a model from scratch. ByteTrack adds identity tracking across frames, which satisfies the requirement of showing tracking IDs. The main limitations are possible missed detections for distant or occluded people, and possible ID switches when people overlap or leave and re-enter the frame.
+
+\section{Output Video}
+
+The final processed video is saved as:
+\begin{center}
+\texttt{outputs/tracked\_output.mp4}
+\end{center}
+
+The comparison output for YOLOv8s is saved as:
+\begin{center}
+\texttt{outputs/tracked\_output\_yolov8s.mp4}
+\end{center}
+
+\end{document}
